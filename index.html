@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#070d19" />
+    <meta name="description" content="Körperraum zeigt deine Bewegung live als Skelett und 3D-Figur. Direkt im Browser, ohne Anmeldung." />
+    <title>Körperraum – Bewegung live in 3D</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='13' fill='%236BE7FF'/%3E%3Ccircle cx='20' cy='10.5' r='3.4' fill='%2307101c'/%3E%3Cpath d='M20 15v10M20 18l-7 4M20 18l7 4M20 25l-5 8M20 25l5 8' stroke='%2307101c' stroke-width='2.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Körperraum – zur Startseite">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="40" height="40">
+              <rect width="40" height="40" rx="13" fill="#6BE7FF" />
+              <circle cx="20" cy="10.5" r="3.4" fill="#07101c" />
+              <path d="M20 15v10M20 18l-7 4M20 18l7 4M20 25l-5 8M20 25l5 8" stroke="#07101c" stroke-width="2.6" stroke-linecap="round" fill="none" />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-name">Körperraum</span>
+            <span class="brand-claim">Bewegung wird sichtbar.</span>
+          </span>
+        </a>
+
+        <p class="tagline">Dein Browser wird zur Bewegungsbühne.</p>
+
+        <div class="stats" role="group" aria-label="Messwerte in Echtzeit">
+          <div class="stat" id="stat-fps" data-level="idle" title="Bilder pro Sekunde: So viele Kamerabilder werden gerade pro Sekunde erkannt.">
+            <span class="stat-value" id="fps-value" data-testid="fps">–</span>
+            <span class="stat-label">Bilder pro Sekunde</span>
+          </div>
+          <div class="stat" title="Zeit pro Bild: So lange braucht der Computer für ein Kamerabild.">
+            <span class="stat-value" id="ms-value" data-testid="processing">–</span>
+            <span class="stat-label">Zeit pro Bild</span>
+          </div>
+          <div class="stat" title="Körperpunkte: MediaPipe erkennt bis zu 33 Punkte am Körper.">
+            <span class="stat-value" id="points-value" data-testid="points">0 / 33</span>
+            <span class="stat-label">Körperpunkte</span>
+          </div>
+          <div class="stat stat-engine" title="Rechner: GPU ist der Grafik-Chip. CPU ist der normale Prozessor.">
+            <span class="stat-value" id="engine-value" data-testid="engine">–</span>
+            <span class="stat-label" id="engine-label">Rechner</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="stage camera-stage" id="camera-stage" aria-label="Kamera mit Skelett" data-active="false">
+          <div class="stage-head">
+            <span class="stage-tag">
+              <span class="live-dot" aria-hidden="true"></span>
+              Live-Bild
+            </span>
+            <span class="rec-badge" id="rec-badge" role="status" hidden>
+              <span class="rec-dot" aria-hidden="true"></span>
+              Aufnahme · noch <span id="rec-remaining">5 s</span>
+            </span>
+          </div>
+
+          <video id="camera-video" playsinline muted autoplay aria-label="Kamerabild"></video>
+          <canvas id="skeleton-canvas" aria-hidden="true"></canvas>
+
+          <div class="camera-empty" id="camera-empty" data-state="idle">
+            <div class="empty-visual" id="empty-visual" aria-hidden="true">
+              <svg class="empty-art" viewBox="0 0 240 200" fill="none">
+                <defs>
+                  <radialGradient id="emptyGlow" cx="50%" cy="48%" r="50%">
+                    <stop offset="0%" stop-color="#6BE7FF" stop-opacity=".2" />
+                    <stop offset="100%" stop-color="#6BE7FF" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <circle cx="120" cy="98" r="92" fill="url(#emptyGlow)" />
+                <path d="M28 56V34a6 6 0 0 1 6-6h22M184 28h22a6 6 0 0 1 6 6v22M212 144v22a6 6 0 0 1-6 6h-22M56 172H34a6 6 0 0 1-6-6v-22" stroke="#6BE7FF" stroke-opacity=".55" stroke-width="2" stroke-linecap="round" />
+                <ellipse cx="120" cy="176" rx="54" ry="7" stroke="#F4F2EA" stroke-opacity=".14" stroke-width="1.5" />
+                <ellipse cx="120" cy="176" rx="30" ry="4" stroke="#6BE7FF" stroke-opacity=".55" stroke-width="1.5" />
+                <g stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M120 76v42" stroke="#F4F2EA" stroke-width="5" />
+                  <path d="M120 82 92 94l-16-22M120 82l28 12 16-22" stroke="#F4F2EA" stroke-width="4" />
+                  <path d="M120 118 96 138l-3 30M120 118l24 20 3 30" stroke="#F4F2EA" stroke-width="5" />
+                </g>
+                <circle cx="120" cy="57" r="14" fill="#0D1728" stroke="#F4F2EA" stroke-width="4" />
+                <g fill="#6BE7FF">
+                  <circle cx="120" cy="82" r="4" />
+                  <circle cx="92" cy="94" r="3.5" />
+                  <circle cx="76" cy="72" r="3.5" />
+                  <circle cx="148" cy="94" r="3.5" />
+                  <circle cx="164" cy="72" r="3.5" />
+                  <circle cx="120" cy="118" r="4" />
+                  <circle cx="96" cy="138" r="3.5" />
+                  <circle cx="93" cy="168" r="3.5" />
+                  <circle cx="144" cy="138" r="3.5" />
+                  <circle cx="147" cy="168" r="3.5" />
+                </g>
+              </svg>
+              <svg class="empty-alert-art" viewBox="0 0 120 120" fill="none">
+                <circle cx="60" cy="60" r="52" fill="#FF7A6E" fill-opacity=".08" stroke="#FF7A6E" stroke-opacity=".35" />
+                <path d="M39 44h7l5-7h18l5 7h7a5 5 0 0 1 5 5v22a5 5 0 0 1-5 5H39a5 5 0 0 1-5-5V49a5 5 0 0 1 5-5Z" stroke="#F4F2EA" stroke-width="2.6" stroke-linejoin="round" />
+                <path d="m85 34 22 22M107 34 85 56" stroke="#FF7A6E" stroke-width="3" stroke-linecap="round" />
+                <circle cx="60" cy="60" r="8" stroke="#F4F2EA" stroke-width="2.6" />
+              </svg>
+            </div>
+
+            <div class="empty-copy" id="empty-copy">
+              <p class="empty-kicker" id="empty-kicker">Live-Bewegungstracking</p>
+              <h1 class="empty-title" id="empty-title">Dein Körper.<br />Live in 3D.</h1>
+              <p class="empty-text" id="empty-text">
+                Stell dich mit dem ganzen Körper ins Bild. Etwa zwei Meter Abstand sind ideal. Deine Kamera bleibt auf deinem Gerät.
+              </p>
+              <p class="empty-hint" id="empty-hint">
+                <span class="hint-arrow" aria-hidden="true">↓</span>
+                <span id="empty-hint-text">Drücke unten auf „Kamera starten“.</span>
+              </p>
+            </div>
+
+            <div class="empty-loading" id="empty-loading" hidden>
+              <span class="spinner" aria-hidden="true"></span>
+              <p id="empty-loading-text">Kamera wird vorbereitet …</p>
+              <span class="empty-loading-sub" id="empty-loading-sub">Bestätige die Kamerafrage oben im Browser.</span>
+            </div>
+          </div>
+
+          <div class="tracking-chip" id="tracking-chip" role="status" aria-live="polite" hidden>
+            <span class="tracking-chip-dot" aria-hidden="true"></span>
+            <span id="tracking-chip-text">Suche Person …</span>
+          </div>
+
+          <div class="hand-status" id="hand-status" data-testid="hand-status" role="group" aria-label="Zustand der Hände" hidden>
+            <div class="hand-status-row" id="hand-row-left" data-status="lost">
+              <span class="hand-status-side">Linke Hand</span>
+              <span class="hand-status-state" id="hand-left-state">Verloren</span>
+              <span class="hand-status-confidence" id="hand-left-confidence">–</span>
+              <span class="hand-status-activity" id="hand-left-activity">Kein Hinweis</span>
+            </div>
+            <div class="hand-status-row" id="hand-row-right" data-status="lost">
+              <span class="hand-status-side">Rechte Hand</span>
+              <span class="hand-status-state" id="hand-right-state">Verloren</span>
+              <span class="hand-status-confidence" id="hand-right-confidence">–</span>
+              <span class="hand-status-activity" id="hand-right-activity">Kein Hinweis</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="stage figure-stage" id="figure-stage" aria-label="3D-Figur" data-mode="idle">
+          <div class="stage-head">
+            <span class="stage-tag">3D-Figur</span>
+            <span class="mode-badge" id="mode-badge" data-mode="idle" data-testid="mode-badge">
+              <span class="mode-dot" aria-hidden="true"></span>
+              <span id="mode-label">Bereit</span>
+            </span>
+          </div>
+
+          <div class="figure-canvas-wrap" id="figure-canvas-wrap">
+            <canvas id="figure-canvas" aria-label="Dreidimensionale Figur, die deine Bewegung zeigt"></canvas>
+            <div class="figure-fallback" id="figure-fallback" hidden>
+              <strong>3D-Ansicht nicht verfügbar</strong>
+              <span>Dein Browser unterstützt hier kein WebGL. Das Skelett über dem Kamerabild funktioniert weiter.</span>
+            </div>
+
+            <div class="playback-bar" id="playback-bar" data-testid="playback-bar" hidden>
+              <div class="playback-meta">
+                <span id="playback-caption">Wiedergabe</span>
+                <span id="playback-time">0,0 / 0,0 s</span>
+              </div>
+              <div class="playback-track" aria-hidden="true">
+                <div class="playback-fill" id="playback-fill"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="dock" aria-label="Steuerung">
+        <div class="notice" id="dock-notice" role="status" aria-live="polite" hidden>
+          <span class="notice-dot" aria-hidden="true"></span>
+          <p id="notice-text"></p>
+        </div>
+
+        <div class="dock-row">
+          <div class="dock-group dock-actions">
+            <button class="btn btn-primary" id="camera-btn" type="button" data-testid="camera-button" data-active="false">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l.8-1.4h7l.8 1.4h1.2A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" />
+                  <circle cx="12" cy="12.5" r="3.3" />
+                </svg>
+              </span>
+              <span id="camera-btn-label">Kamera starten</span>
+            </button>
+
+            <button class="btn btn-record" id="record-btn" type="button" data-testid="record-button" data-recording="false" disabled>
+              <span class="btn-icon" aria-hidden="true">
+                <svg class="icon-record" viewBox="0 0 24 24" width="19" height="19" fill="currentColor">
+                  <circle cx="12" cy="12" r="5.5" />
+                </svg>
+                <svg class="icon-stop" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                  <rect x="6.5" y="6.5" width="11" height="11" rx="2" />
+                </svg>
+              </span>
+              <span id="record-btn-label">Aufnahme starten</span>
+            </button>
+
+            <button class="btn btn-quiet" id="play-btn" type="button" data-testid="play-button" data-playing="false" disabled>
+              <span class="btn-icon" aria-hidden="true">
+                <svg class="icon-play" viewBox="0 0 24 24" width="19" height="19" fill="currentColor">
+                  <path d="M8 5.6v12.8a1 1 0 0 0 1.52.85l10.1-6.4a1 1 0 0 0 0-1.7L9.52 4.75A1 1 0 0 0 8 5.6Z" />
+                </svg>
+                <svg class="icon-stop" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                  <rect x="6.5" y="6.5" width="11" height="11" rx="2" />
+                </svg>
+              </span>
+              <span id="play-btn-label">Abspielen</span>
+            </button>
+          </div>
+
+          <span class="dock-divider" aria-hidden="true"></span>
+
+          <div class="dock-group dock-options">
+            <fieldset class="duration-field" id="duration-field">
+              <legend>Aufnahmedauer</legend>
+              <div class="segmented">
+                <label>
+                  <input type="radio" name="record-duration" value="3000" />
+                  <span>3 s</span>
+                </label>
+                <label>
+                  <input type="radio" name="record-duration" value="5000" checked />
+                  <span>5 s</span>
+                </label>
+                <label>
+                  <input type="radio" name="record-duration" value="8000" />
+                  <span>8 s</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <label class="select-field" for="model-select" title="Schnell braucht wenig Leistung. Ausgewogen ist der gute Mittelweg. Maximal ist am genauesten und braucht am meisten Leistung.">
+              <span>Modell</span>
+              <select id="model-select" data-testid="model-select" title="Schnell braucht wenig Leistung. Ausgewogen ist der gute Mittelweg. Maximal ist am genauesten und braucht am meisten Leistung.">
+                <option value="lite">Schnell</option>
+                <option value="full" selected>Ausgewogen</option>
+                <option value="heavy">Maximal</option>
+              </select>
+            </label>
+
+            <button class="btn btn-quiet" id="save-btn" type="button" data-testid="save-button" disabled>
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 4v11m0 0-4-4m4 4 4-4M5 19.5h14" />
+                </svg>
+              </span>
+              <span>JSON speichern</span>
+            </button>
+
+            <button class="btn btn-quiet" id="load-btn" type="button" data-testid="load-button">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 15V4m0 0L8 8m4-4 4 4M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14" />
+                </svg>
+              </span>
+              <span>JSON laden</span>
+            </button>
+            <input id="file-input" type="file" accept=".json,application/json" hidden />
+          </div>
+        </div>
+
+        <div class="dock-tuning" role="group" aria-label="Bewegung einstellen">
+          <span class="tuning-title">Bewegung</span>
+          <label
+            class="tuning-control"
+            for="response-range"
+            title="Reaktion: Wie schnell schnelle Bewegungen durchkommen. Mehr heißt direkter, weniger heißt ruhiger."
+          >
+            <span class="tuning-name">Reaktion</span>
+            <input id="response-range" data-testid="response-range" type="range" min="0" max="100" step="1" value="70" />
+            <output id="response-output" for="response-range">Direkt</output>
+          </label>
+          <label
+            class="tuning-control"
+            for="smoothing-range"
+            title="Glättung: Wie stark kleine Zitterbewegungen beruhigt werden. Weniger heißt direkter, mehr heißt ruhiger."
+          >
+            <span class="tuning-name">Glättung</span>
+            <input id="smoothing-range" data-testid="smoothing-range" type="range" min="0" max="100" step="1" value="35" />
+            <output id="smoothing-output" for="smoothing-range">Mittel</output>
+          </label>
+          <button
+            class="btn btn-quiet btn-compact"
+            id="filter-reset"
+            type="button"
+            data-testid="filter-reset"
+            title="Regler auf die Standardwerte setzen."
+          >
+            Standard
+          </button>
+          <label
+            class="tuning-toggle"
+            for="estimate-toggle"
+            title="Verdeckte Hände schätzen: Ist die Hand nicht sichtbar, zeigt die App eine gestrichelte Geisterhand an der wahrscheinlichen Stelle."
+          >
+            <input id="estimate-toggle" data-testid="estimate-toggle" type="checkbox" checked />
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+            <span class="tuning-name">Hand schätzen</span>
+          </label>
+        </div>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
