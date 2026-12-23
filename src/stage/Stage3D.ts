@@ -756,7 +756,7 @@ export class Stage3D {
     if (part.align === 'y') {
       this.quaternion.setFromUnitVectors(UP, this.tmpA);
       part.mesh.position.copy(from).add(to).multiplyScalar(0.5);
-      part.mesh.scale.set(part.radiusX, length * 0.5 + part.extend, part.radiusY);
+      part.mesh.scale.set(part.radiusX, length * 0.5 + part.extend, part.radiusZ);
     } else {
       this.quaternion.setFromUnitVectors(FORWARD, this.tmpA);
       part.mesh.position.copy(from).add(to).multiplyScalar(0.5);
