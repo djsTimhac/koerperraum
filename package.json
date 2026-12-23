@@ -1,0 +1,29 @@
+{
+  "name": "koerperraum",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "mediapipe": "node scripts/fetch-mediapipe.mjs",
+    "predev": "node scripts/fetch-mediapipe.mjs",
+    "dev": "vite --host 0.0.0.0 --port 3000",
+    "prebuild": "node scripts/fetch-mediapipe.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@mediapipe/tasks-vision": "1.5.0",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.188.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.5"
+  }
+}

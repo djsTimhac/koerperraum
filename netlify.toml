@@ -1,0 +1,23 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Alle Pfade fuehren zur einzigen App-Seite (keine 404 bei direkten Aufrufen).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Hand-Tracking-Dateien (Modelle und WASM) werden mit ausgeliefert.
+[[headers]]
+  for = "/mediapipe/wasm/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/models/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"

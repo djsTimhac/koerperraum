@@ -1,0 +1,11 @@
+node_modules/
+dist/
+test-artifacts/
+*.log
+.DS_Store
+
+# Große MediaPipe-Dateien werden beim Build über scripts/fetch-mediapipe.mjs geholt.
+public/models/
+public/mediapipe/wasm/
+public/models/*.download
+public/mediapipe/wasm/*.download
